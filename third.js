@@ -13,7 +13,7 @@ const T3J=[
  ['farseer','sniper','천리안',[8,0,2,3],1.18,1.15,{top:'#2f3a4a',hat:'band',hatc:'#8fe3f2',cape:'#c8503f'},'보이는 것은 모두 과녁이다.','멀리 있는 적일수록 더 큰 피해 (최대 +60%)'],
  ['mugeuk','titan','무극',[8,0,4,4],1.5,1.15,{top:'#f0e2c0',hat:'band',hatc:'#ffffff',cape:'#1d1a2b',belt:'#ffd166'},'끝이 없는 주먹의 끝.','계속 때리면 점점 빠르고 세짐 (최대 +40%)'],
  ['doomking','abyss','종말의 왕',[6,6,3,3],1.25,1.45,{top:'#15101f',robe:1,hat:'crown',hatc:'#8f5fe0',cape:'#3a1f5a'},'죽은 것들이 그를 왕이라 부른다.','쓰러뜨린 적이 망령이 되어 잠시 같이 싸움 (최대 3)'],
- ['legend','hero','전설',[6,6,4,4],1.4,1.55,{top:'#3f8f6a',hat:'crown',hatc:'#ffd166',cape:'#fff7e6',belt:'#ffd166'},'이름 없던 모험가는 이제 이야기가 되었다.','모든 무기를 쓸 수 있고, 무기마다 다른 힘을 얻음'],
+ ['legend','hero','전설',[6,6,4,4],1.4,1.55,{top:'#3f8f6a',hat:'crown',hatc:'#ffd166',cape:'#fff7e6',belt:'#ffd166'},'이름 없던 모험가는 이제 이야기가 되었다.','모든 직업의 기술과 모든 무기를 쓸 수 있고, 무기마다 다른 힘을 얻음'],
  ['archangel','saint','대천사',[5,5,6,2],1.45,1.5,{top:'#ffffff',robe:1,hat:'halo',cape:'#fff1b8',belt:'#ffd166'},'기도가 날개가 되었다.','회복 기술을 쓰면 그 빛이 주위 적을 태움'],
  ['dragonking','dragoon','용왕',[8,5,4,4],1.5,1.4,{top:'#a8263a',hat:'crown',hatc:'#ffb545',cape:'#ff6f3d',belt:'#ffd166'},'용의 등에서 내려와 스스로 용이 되었다.','기술을 쓸 때마다 용의 불길이 같이 터짐'],
  ['chrono','*','시간술사',[6,6,4,5],1.35,1.6,{top:'#1f3a5a',robe:1,hat:'halo',cape:'#8fe3f2',belt:'#ffd166'},'멈춘 시계를 다시 움직인 자.','쓰러질 때 시간을 되돌려 살아남음 (3분에 한 번)']];
@@ -42,7 +42,7 @@ for(const id in MON){const m=MON[id];if(m.lv>=52&&m.scale==null){m.hp*=m.boss?1.
 // ---------- 고유 능력 ----------
 let tstop=0,combo3={n:0,t:-9},ghosts=[],hist3=[],hT=0,rollUsed=-9;
 const J3=()=>S.job;
-function passive3(r,s){blessPas(r,s);petPas(r,s);soulPas(r,s);const j=s.job,x=r.ex;if(!JOBS[j].t3)return r;
+function passive3(r,s){blessPas(r,s);petPas(r,s);luckPas(r,s);soulPas(r,s);const j=s.job,x=r.ex;if(!JOBS[j].t3)return r;
  if(j==='bloodlord')r.atk=Math.round(r.atk*(1+.6*(1-Math.max(0,Math.min(1,s.hp/r.mhp)))));
  if(j==='skyhunter'){x.aspd+=.25;x.move=(x.move||0)+.2}
  if(j==='mugeuk'&&S===s&&S.t-combo3.t<3)x.aspd+=.02*combo3.n;
@@ -51,21 +51,21 @@ function passive3(r,s){blessPas(r,s);petPas(r,s);soulPas(r,s);const j=s.job,x=r.
 const LEGW={sword:'방어력 +30%',staff:'마법력과 MP +25%',dagger:'치명타 +20%',bow:'방어 관통 +25%',glove:'공격 속도 +30%',spear:'때릴 때 화상 확률 +20%',stick:'공격력과 마법력 +25%'};
 const mul3=(e,k)=>(k?.j==='holy'&&undead(e)?1.4:1)*(k?.bone?1+k.bone*Math.min(20,soulN()):1)*(S.job==='farseer'?1+Math.min(.6,.08*pd(e)):S.job==='glacier'&&(e.stun>0||e.ph==='grog')?1.4:S.job==='mugeuk'&&S.t-combo3.t<3?1+.02*combo3.n:1);
 const crit3=()=>{if(S.job==='executor'&&S.t-rollT<1.6&&rollUsed!==rollT){rollUsed=rollT;return true}return false};
-function hit3(e,d,cr,k){if(k?.sip&&BONE()&&d>0&&!e.dummy&&Math.random()<k.sip)dropSoul(e.id,e.px+rnd(-.5,.5),e.py+rnd(-.3,.5));if(T3?.k==='hits'&&T3.st&&e.id==='stone3'){T3.left--;dirty=1}
+function hit3(e,d,cr,k){if(d>0&&!e.dummy)giGain();hardHit(e,d);if(k?.sip&&BONE()&&d>0&&!e.dummy&&Math.random()<k.sip)dropSoul(e.id,e.px+rnd(-.5,.5),e.py+rnd(-.3,.5));if(T3?.k==='hits'&&T3.st&&e.id==='stone3'){T3.left--;dirty=1}
  if(S.job==='mugeuk'){combo3.n=S.t-combo3.t<3?Math.min(20,combo3.n+1):1;combo3.t=S.t}
- if(S.job==='stormlord'&&cr&&d>0){const o=mobs.filter(m=>m!==e&&m.hp>0&&Math.hypot(m.px-e.px,m.py-e.py)<4.5).sort((a,b)=>Math.hypot(a.px-e.px,a.py-e.py)-Math.hypot(b.px-e.px,b.py-e.py))[0];if(o){parts.push({zap:1,x:e.px*T+8,y:e.py*T+2,x2:o.px*T+8,y2:o.py*T+2,l:.28,m:.28});hurtMob(o,Math.max(1,Math.round(d*.5)),'')}}}
-function kill3(e){kill4(e);if(S.job==='inferno'&&e.burn>0){const st=stats();parts.push({ring:1,big:2.6*T,x:e.px*T+8,y:e.py*T+8,l:.35,m:.35,c:'#ff8a3d'});burst(e.px*T+8,e.py*T+4,30,'#ff8a3d');for(const m of[...mobs])if(m!==e&&m.hp>0&&!m.dummy&&Math.hypot(m.px-e.px,m.py-e.py)<=2.6)later(.12,()=>{if(m.hp>0){m.burn=Math.max(m.burn,4);hurtMob(m,dmg(st.mag,m.def,1.6),'')}})}
+ if(S.job==='stormlord'&&cr&&d>0){const o=mobs.filter(m=>m!==e&&m.hp>0&&Math.hypot(m.px-e.px,m.py-e.py)<4.5&&seeMob(e,m)).sort((a,b)=>Math.hypot(a.px-e.px,a.py-e.py)-Math.hypot(b.px-e.px,b.py-e.py))[0];if(o){parts.push({zap:1,x:e.px*T+8,y:e.py*T+2,x2:o.px*T+8,y2:o.py*T+2,l:.28,m:.28});hurtMob(o,Math.max(1,Math.round(d*.5)),'')}}}
+function kill3(e){kill4(e);if(S.job==='inferno'&&e.burn>0){const st=stats();parts.push({ring:1,big:2.6*T,x:e.px*T+8,y:e.py*T+8,l:.35,m:.35,c:'#ff8a3d'});burst(e.px*T+8,e.py*T+4,30,'#ff8a3d');for(const m of[...mobs])if(m!==e&&m.hp>0&&!m.dummy&&Math.hypot(m.px-e.px,m.py-e.py)<=2.6&&seeMob(e,m))later(.12,()=>{if(m.hp>0){m.burn=Math.max(m.burn,4);hurtMob(m,dmg(st.mag,m.def,1.6),'')}})}
  kill5(e)}
-function fire3(k,t){if(k.cl||!k.p)return;if(k.raise)raise(k.raise);if(k.sip)for(const o of loot)if(o.so&&Math.hypot(o.x-hpx-8,o.y-hpy-8)<8*T)o.pull=1;
+function fire3(k,t){if(k.cl||!k.p)return;if(k.raise&&BONE())raise(k.raise);if(k.sip)for(const o of loot)if(o.so&&Math.hypot(o.x-hpx-8,o.y-hpy-8)<8*T)o.pull=1;
  if(S.job==='kaleido'&&Math.random()<.25)later(.22,()=>{const q=t.hp>0?t:nearest(rangeOf(k));if(q){burst(q.px*T+8,q.py*T,12,'#c8a0e8');hitWith({...k,p:k.p*.55,cl:1},q,stats())}});
- if(S.job==='dragonking'&&k.mp)later(.3,()=>{const st=stats(),X=t.px,Y=t.py;parts.push({ring:1,big:2.3*T,x:X*T+8,y:Y*T+8,l:.35,m:.35,c:'#ff6f3d'});burst(X*T+8,Y*T+4,26,'#ffb545');for(const m of[...mobs])if(m.hp>0&&Math.hypot(m.px-X,m.py-Y)-reachOf(m)<=2.3){if(!m.boss&&Math.random()<.4)m.burn=5;hurtMob(m,dmg(Math.max(st.atk,st.mag),m.def,.8),'')}})}
-function heal3(v){if(S.job!=='archangel')return;parts.push({ring:1,big:4.2*T,x:hpx+8,y:hpy+8,l:.45,m:.45,c:'#fff1b8'});for(const m of[...mobs])if(m.hp>0&&pd(m)-reachOf(m)<=4.2)hurtMob(m,Math.max(1,Math.round(v*.7)),'')}
+ if(S.job==='dragonking'&&k.mp)later(.3,()=>{const st=stats(),X=t.px,Y=t.py;parts.push({ring:1,big:2.3*T,x:X*T+8,y:Y*T+8,l:.35,m:.35,c:'#ff6f3d'});burst(X*T+8,Y*T+4,26,'#ffb545');for(const m of[...mobs])if(m.hp>0&&Math.hypot(m.px-X,m.py-Y)-reachOf(m)<=2.3&&clear(X,Y,m.px,m.py)){if(!m.boss&&Math.random()<.4)m.burn=5;hurtMob(m,dmg(Math.max(st.atk,st.mag),m.def,.8),'')}})}
+function heal3(v){if(S.job!=='archangel')return;parts.push({ring:1,big:4.2*T,x:hpx+8,y:hpy+8,l:.45,m:.45,c:'#fff1b8'});for(const m of[...mobs])if(m.hp>0&&pd(m)-reachOf(m)<=4.2&&seeHero(m))hurtMob(m,Math.max(1,Math.round(v*.7)),'')}
 // 쓰러지는 순간 시간을 되돌린다
 function save3(){if(S.job!=='chrono'||S.t-(S.rew??-999)<180)return false;S.rew=S.t;const t=stats();S.hp=Math.round(t.mhp*.6);inv=2.5;hpo=0;shots=[];aoe=[];tstop=2.5;sfx('lv');shake=.4;parts.push({ring:1,big:90,x:hpx+8,y:hpy+8,l:.8,m:.8,c:'#8fe3f2'});burst(hpx+8,hpy,60,'#8fe3f2');toast('시간이 거꾸로 흘렀다! 쓰러지기 전으로 돌아왔다');dirty=1;return true}
 function special3(k){const u=k.dur||1,no=t=>{S.mp=Math.min(stats().mmp,S.mp+cost(k));cds[k.id]=0;sfx('bad');dirty=1;toastOnce(t)};
- if(k.sp==='recall')return recall(k)?sfx('mag'):no('다시 흡수할 혼이 없다');
- if(k.sp==='blast')return blast(k)?0:no('터뜨릴 혼이 없다. 먼저 혼을 불러내자');
- if(k.sp==='raise'){if(!raise(outMax(),Math.min(4,u),Math.min(3,Math.sqrt(k.b.rs/3)),1)){S.mp=Math.min(stats().mmp,S.mp+cost(k));cds[k.id]=0;sfx('bad');dirty=1;return toastOnce(minions.length>=outMax()?'이미 가장 강한 혼들이 나와 있다':'먹은 혼이 없다. 적을 쓰러뜨리고 파란 혼을 먹자')}sfx('mag');shake=.12;parts.push({ring:1,big:34,x:hpx+8,y:hpy+8,l:.45,m:.45,c:'#6fb8ff'});dirty=1;return}if(k.sp==='stop'){tstop=Math.min(9,k.b.ts*Math.min(1.8,u));shots=[];sfx('mag');parts.push({ring:1,big:150,x:hpx+8,y:hpy+8,l:.6,m:.6,c:'#8fe3f2'});toastOnce('시간이 멈췄다!')}
+ if(k.sp==='recall')return recall(k)?(save(),sfx('mag')):no('다시 흡수할 혼이 없다');
+ if(k.sp==='blast'){const r=blast(k);return r?no(r==='far'?'자폭병을 보낼 적이 가까이 없다':`보낼 ${soulW()}${LORD()?'가':'이'} 없다. 적을 쓰러뜨리고 혼을 먹자`):0}
+ if(k.sp==='raise'){if(!raise(outMax(),Math.min(4,u),Math.min(3,Math.sqrt(k.b.rs/3)),1,{n:callOf('n'),f:callOf('f')})){S.mp=Math.min(stats().mmp,S.mp+cost(k));cds[k.id]=0;sfx('bad');dirty=1;return toastOnce(noMp?'마나가 모자라 불러낼 수 없다':minions.length>=outMax()?'더는 불러낼 수 없다':S.souls.length?'정해 둔 수에 맞는 혼이 없다. 기술 탭에서 불러낼 수를 바꾸자':'먹은 혼이 없다. 적을 쓰러뜨리고 파란 혼을 먹자')}save();if(noMp)toastOnce('마나가 모자라 일부만 나왔다');sfx('mag');shake=.12;parts.push({ring:1,big:34,x:hpx+8,y:hpy+8,l:.45,m:.45,c:'#6fb8ff'});dirty=1;return}if(k.sp==='stop'){tstop=Math.min(9,k.b.ts*Math.min(1.8,u));shots=[];sfx('mag');parts.push({ring:1,big:150,x:hpx+8,y:hpy+8,l:.6,m:.6,c:'#8fe3f2'});toastOnce('시간이 멈췄다!')}
  else{const t=stats(),v=Math.max(...hist3,S.hp,t.mhp*.3*k.b.rw);S.hp=Math.min(t.mhp,Math.round(v));for(const c in cds)if(c!==k.id&&c!=='pot')cds[c]=0;hpo=0;sfx('heal');parts.push({ring:1,big:70,x:hpx+8,y:hpy+8,l:.6,m:.6,c:'#ffd166'});burst(hpx+8,hpy,30,'#8fe3f2')}
  if(combat>0)train(SKILLS.find(q=>q.id===k.id),needOf(k)/8);dirty=1}
 
@@ -109,7 +109,7 @@ async function start3(k,who){const ret=[S.map,S.x,S.y,S.dir];$('#fade').classLis
 function wave3(){const n=Math.min(T3.left,4+T3.wave);T3.wave++;for(let i=0;i<n;i++)for(let k=0;k<40;k++){const x=4+Math.random()*19|0,y=5+Math.random()*14|0;if(wall(x,y)||Math.hypot(x-S.x,y-S.y)<3.5||mobs.some(m=>m.x===x&&m.y===y))continue;const m=makeMob('wraith3',x,y,null);mobs.push(m);aggro(m,0);burst(x*T+8,y*T+8,16,'#8f5fe0');T3.left--;break}}
 const free3=()=>{for(let k=0;k<60;k++){const x=6+Math.random()*15,y=6+Math.random()*12;if(!wall(Math.round(x),Math.round(y))&&Math.hypot(x-T3.lx,y-T3.ly)>4)return[x,y]}return[13,12]};
 function rain3(dt,every,n,p,d){T3.next-=dt;if(T3.next>0)return;T3.next=every;const hit=(x,y,r)=>aoe.push({x,y,r,t:0,d,p,e:T3.src});hit(hpx/T,hpy/T,1.2);for(let i=0;i<n;i++)hit(4+Math.random()*19,4+Math.random()*16,1.1+Math.random()*.8)}
-function tick3(dt){boneTick(dt);palTick(dt);blessTick(dt);if(tstop>0)tstop-=dt;hT-=dt;if(hT<=0){hT=.5;hist3.push(S.hp);if(hist3.length>12)hist3.shift()}
+function tick3(dt){boneTick(dt);specTick(dt);palTick(dt);blessTick(dt);hardTick(dt);if(tstop>0)tstop-=dt;hT-=dt;if(hT<=0){hT=.5;hist3.push(S.hp);if(hist3.length>12)hist3.shift()}
  for(const g of[...ghosts]){g.t-=dt;g.a+=dt*2;if(g.t<=0||S.job!=='doomking'){ghosts.splice(ghosts.indexOf(g),1);continue}if((g.c-=dt)<=0){g.c=.9;const e=mobs.filter(m=>m.hp>0&&!m.dummy&&(m.ag||pd(m)<3)&&pd(m)<5.5).sort((a,b)=>pd(a)-pd(b))[0];if(e){const st=stats();parts.push({orb:1,x:hpx+8+Math.cos(g.a)*18,y:hpy-4+Math.sin(g.a)*8,e,l:.18,m:.18,c:'#b58be0'});later(.18,()=>{if(e.hp>0)hurtMob(e,dmg(Math.max(st.atk,st.mag),e.def,.8),'')})}}}
  if(!T3||!T3.st)return;const o=Math.ceil(T3.t);T3.t-=dt;if(Math.ceil(T3.t)!==o)dirty=1;const k=T3.k;
  if(k==='boss'){const m=mobs.find(m=>m.id==='shadow');if(!m)return void win3();if(m.ph==='chase'&&(T3.cs=(T3.cs??1)-dt)<=0){T3.cs=1.25;const L=skills().filter(q=>q.p),q=pickOf(L.length?L:[basic()]);float(m.px*T+8,m.py*T-46,evo(q).n,'b');sfx('mag');aoe.push({x:hpx/T,y:hpy/T,r:q.all?2.1:1.3,t:0,d:.75,p:q.all?1:1.25,e:m})}}

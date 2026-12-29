@@ -18,7 +18,7 @@ const JOBS={
  fist:{n:'권사',hid:1,from:'novice',grow:[4,0,2,2],hp:1.25,mp:.9,wt:'glove',look:{top:'#f0e2c0',hat:'band',hatc:'#c8503f',belt:'#1d1a2b'},d:'끝까지 주먹을 믿은 자만의 길.'},
  titan:{n:'투신',hid:1,from:'fist',grow:[6,0,3,3],hp:1.38,mp:1,wt:'glove',look:{top:'#1f5b63',hat:'band',hatc:'#ffd166',cape:'#e0a93a'},d:'기를 모아 산을 부수는 주먹.'},
  abyss:{n:'심연의 군주',hid:1,grow:[4,4,2,2],hp:1.12,mp:1.25,look:{top:'#2a2440',robe:1,hat:'hood',hatc:'#1f1a30',cape:'#6b3fa0'},d:'쓰러뜨린 것들의 힘을 빼앗는다.'},
- hero:{n:'무명의 영웅',hid:1,from:'novice',grow:[3,3,2,2],hp:1.2,mp:1.4,wt:'stick',look:{top:'#3f8f6a',cape:'#ffd166',hat:'band',hatc:'#a5dc82'},d:'끝까지 이름 없는 모험가로 남은 자. 막대기 하나로 모든 길을 넘어선다.'},
+ hero:{n:'무명의 영웅',hid:1,from:'novice',grow:[3,3,2,2],hp:1.2,mp:1.4,wt:'stick',look:{top:'#3f8f6a',cape:'#ffd166',hat:'band',hatc:'#a5dc82'},d:'끝까지 이름 없는 모험가로 남은 자. 막대기 하나로 모든 직업의 기술을 쓰고, 모든 기술이 가장 높은 숙련도를 함께 쓴다.'},
  saint:{n:'성자',hid:1,grow:[3,3,4,1],hp:1.25,mp:1.3,look:{top:'#fff7e6',robe:1,hat:'halo',cape:'#ffd166'},d:'모두를 도운 이에게 내려온 빛.'}};
 // 무기별 기본 공격. 이것도 쓸수록 강해진다
 const BASIC={stick:{id:'b_stick',n:'막대기 휘두르기',t:'phys',p:1,mp:0,fx:'slash'},none:{id:'punch',n:'주먹',t:'phys',p:1,mp:0,fx:'punch'},glove:{id:'punch',n:'주먹',t:'phys',p:1,mp:0,fx:'punch'},sword:{id:'b_sword',n:'베기',t:'phys',p:1,mp:0,fx:'slash'},staff:{id:'b_staff',n:'마력탄',t:'mag',p:.95,mp:0,fx:'dark'},dagger:{id:'b_dagger',n:'찌르기',t:'phys',p:.8,mp:0,fx:'slash'},bow:{id:'b_bow',n:'활쏘기',t:'phys',p:1,mp:0,fx:'arrow'}};
@@ -46,7 +46,7 @@ const SKILLS=[
  {id:'steal',j:'rogue',lv:7,n:'슬쩍하기',mp:5,t:'phys',p:1.5,steal:1,fx:'slash',d:'때리면서 골드를 훔친다'},
  {id:'mark',j:'archer',lv:3,n:'표적 화살',mp:5,t:'phys',p:1.4,fx:'arrow',st:['mark',1],d:'10초 동안 받는 피해 +30%'},
  {id:'twin',j:'archer',lv:5,n:'연속 사격',mp:7,t:'phys',p:1.15,hits:2,fx:'arrow',d:'두 발을 쏜다'},
- {id:'pierce',j:'archer',lv:7,n:'관통 화살',mp:10,t:'phys',p:1.5,all:1,fx:'arrow',d:'적 전체를 꿰뚫는다'},
+ {id:'pierce',j:'archer',lv:7,n:'관통 화살',mp:10,t:'phys',p:1.5,all:1,line:1,fx:'arrow',d:'일직선으로 날아가며 닿는 적을 모두 꿰뚫는다. 벽에 막힌다'},
  {id:'smite',j:'paladin',lv:10,n:'성검',mp:10,t:'phys',p:2.7,drain:.18,fx:'holy',d:'벤 만큼 일부 회복'},
  {id:'judg',j:'paladin',lv:12,n:'빛의 파도',mp:16,t:'phys',p:2,all:1,fx:'holy',d:'적 전체'},
  {id:'aegis',j:'paladin',lv:14,n:'천상의 방패',mp:12,t:'buff',b:{def:2.4,counter:1.5},fx:'holy',d:'10초 방어 급상승과 반격'},
@@ -73,7 +73,7 @@ const SKILLS=[
  {id:'wind',j:'ranger',lv:14,n:'바람의 가호',mp:11,t:'buff',b:{eva:35,atk:1.45},fx:'heal',d:'10초 회피와 공격 상승'},
  {id:'head',j:'sniper',lv:10,n:'급소 저격',mp:13,t:'phys',p:2.4,fx:'arrow',vs:['mark',1.4],d:'표적에게 1.4배 추가'},
  {id:'aim',j:'sniper',lv:12,n:'숨 고르기',mp:7,t:'buff',b:{focus:2.3},fx:'holy',d:'다음 공격 피해 2.3배'},
- {id:'rail',j:'sniper',lv:14,n:'일점 관통',mp:20,t:'phys',p:2.6,crit:1,fx:'arrow',d:'반드시 치명타'},
+ {id:'rail',j:'sniper',lv:14,n:'일점 관통',mp:20,t:'phys',p:2.6,crit:1,line:.5,fx:'arrow',d:'반드시 치명타. 뒤에 있는 적까지 꿰뚫어 절반의 피해를 준다'},
  {id:'uppr',j:'fist',lv:3,n:'승천권',mp:6,t:'phys',p:2.2,fx:'punch',st:['stun',.25],d:'가끔 기절'},
  {id:'ki',j:'fist',lv:5,n:'기 모으기',mp:4,t:'buff',b:{focus:2.4},fx:'fire',d:'다음 공격 피해 2.4배'},
  {id:'quake',j:'fist',lv:7,n:'지진 밟기',mp:10,t:'phys',p:1.55,all:1,fx:'punch',d:'적 전체'},

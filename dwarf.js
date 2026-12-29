@@ -36,7 +36,7 @@ SONGS_ADD.dwarf={b:.21,l:[50,0,57,0,53,0,57,0,50,0,57,0,60,58,57,0,48,0,55,0,52,
 // 드워프 용광로에서만 된다. 장비의 등급을 한 단계씩 올린다. 실패해도 장비는 그대로고, 다음 성공률이 5%씩 오른다
 const GUP={rate:[100,80,50,25],gold:[1,2,4,9],mat:[5,10,20,35],ore:[3,6,12,25],eff:[0,.85,1.05,1.35,1.75]};
 const grOf=id=>EQ[id].gr??0,grCan=id=>{const e=EQ[id];return id!=='stick'&&id!=='blackheart'&&!e.leg&&!e.set&&(e.made||!e.f&&e.slot!=='c')&&grOf(id)<4};
-function grCost(id){const g=grOf(id),L=gearLv(id),m=Object.keys(MATS).filter(i=>i!=='ore'&&i!=='soot').sort((a,b)=>Math.abs(MATS[a][0]-L)-Math.abs(MATS[b][0]-L))[0];return{g,gold:Math.round((500+L*150)*GUP.gold[g]/10)*10,mat:L>=80&&g>=2?'soot':m,n:L>=80&&g>=2?Math.round(GUP.mat[g]/3):GUP.mat[g],ore:GUP.ore[g],rate:Math.min(100,GUP.rate[g]+5*(S.gp?.[id]||0))}}
+function grCost(id){const g=grOf(id),L=gearLv(id),m=Object.keys(MATS).filter(i=>i!=='ore'&&i!=='soot'&&(!HMAT.has(i)||S.mats?.[i])).sort((a,b)=>Math.abs(MATS[a][0]-L)-Math.abs(MATS[b][0]-L))[0];return{g,gold:Math.round((500+L*150)*GUP.gold[g]/10)*10,mat:L>=80&&g>=2?'soot':m,n:L>=80&&g>=2?Math.round(GUP.mat[g]/3):GUP.mat[g],ore:GUP.ore[g],rate:Math.min(100,GUP.rate[g]+5*(S.gp?.[id]||0))}}
 // 등급이 오르면: 기본 능력이 등급 차이만큼 커지고, 붙은 효과가 세지고, 새 효과가 하나 붙는다
 function grUp(id){const e=EQ[id],g=grOf(id),q=GRADES[g+1][2]/GRADES[g][2];let nid=id,o=e;
  if(!e.made){o={...e,made:1,gr:0,lv:gearLv(id)};delete o.tier;nid='u'+(S.mk=(S.mk||0)+1);S.made=S.made||{};S.made[nid]=o;addEq(nid,o);addGear(nid);if(S.up[id]){S.up[nid]=S.up[id]}if(--S.bag[id]<=0){delete S.bag[id];delete S.up[id]}for(const s in S.eq)if(S.eq[s]===id)S.eq[s]=nid}

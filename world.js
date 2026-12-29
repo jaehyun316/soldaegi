@@ -35,7 +35,7 @@ const MAPDEF={
  dojo:{w:22,h:18,fill:'.',seed:71,p:{n:'훈련장',floor:'green',bgm:'village',amb:'petal'},make(M){
   M.border(2,'T');M.rect(4,4,13,10,'p');M.rect(16,8,6,2,',');for(let x=3;x<18;x++){M.set(x,3,'F');M.set(x,14,'F')}for(let y=4;y<14;y++){M.set(3,y,'F');if(y!==8&&y!==9)M.set(17,y,'F')}
   M.obj('rack',5,4,2,1);M.obj('rack',8,4,2,1);M.obj('spring',14,4,2,1);M.obj('barrel',4,13);M.obj('barrel',16,13);M.scatter('f',.12,'.');M.scatter('w',.15,'.');
-  M.dummies=[[6,7],[6,10],[9,7],[9,8],[8,10],[9,11],[10,10],[13,11]];M.npcs=[['hHero',14,7,'down']];
+  M.dummies=[10,12].flatMap(y=>[7,9,11,13].map(x=>[x,y]));M.npcs=[['hHero',14,7,'down']];
   M.exits=[8,9].map(y=>({x:21,y,to:'village',tx:1,ty:y+6,d:'right'}))}},
  forest:{w:40,h:34,fill:'T',seed:37,p:{n:'속삭이는 숲',floor:'forest',bgm:'forest',amb:'fly',pine:1},make(M){
   M.blob(19,28,5,3,'.');M.blob(10,24,5,3.5,'.');M.blob(7,14,4.5,4,'.');M.blob(18,16,5,4,'.');M.blob(31,24,5.5,4,'.');M.blob(29,13,5,3.5,'.');M.blob(15,6,5,3,'.');

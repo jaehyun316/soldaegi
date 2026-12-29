@@ -3,7 +3,7 @@ MAPDEF.holy={w:40,h:38,fill:'.',seed:2203,p:{n:'새벽 신전',floor:'green',bgm
  M.border(2,'T');M.scatter('T',.05,'.');M.scatter('f',.2,'.');M.scatter('w',.08,'.');
  M.blob(20,17,13,8.5,'.');M.rect(11,13,18,11,'p');M.rect(18,13,4,25,'p');M.rect(9,26,22,2,'p');
  M.blob(7,19,3.2,3.4,'~');M.blob(32.5,19,3.2,3.4,'~');
- M.house(12,4,16,9,'#e8dcc0','','in_holy','새벽 신전');
+ M.house(12,4,17,9,'#e8dcc0','','in_holy','새벽 신전');Object.assign(M.objs[M.objs.length-1],{k:'dawn'});M.doors[0].hy=2.2;
  for(const y of[14,17,20,23])for(const x of[12,27])M.obj('hpillar',x,y);for(const y of[29,32,35])for(const x of[16,23])M.obj('hpost',x,y);
  M.obj('angel',14,17,2,1);M.obj('angel',24,17,2,1);M.obj('spring',19,18,2,1);M.obj('sign',22,34);M.portal={x:26,y:22};
  M.npcs=[['pil0',15,21,'up'],['pil1',22,20,'left'],['pil2',10,27,'right'],['pil3',29,26,'left'],['hguard',17,14,'down']];
@@ -17,7 +17,37 @@ MAPDEF.in_holy={w:17,h:14,fill:'_',seed:5,p:{n:'새벽 신전',floor:'stone',bgm
 PORTALS.push('holy');
 SIGN.city+=' 북쪽 언덕길: 새벽 신전.';SIGN.holy='새벽 신전. 신성 마법을 배우고, 축복을 받고, 어둠을 씻는 곳. 샘물은 누구나 마셔도 됩니다.';
 SONGS_ADD.holy={b:.27,l:[72,0,76,0,79,0,76,0,74,0,77,0,81,0,79,0,76,0,79,0,84,0,83,0,81,0,79,0,77,0,76,0,74,0,77,0,81,0,79,0,76,0,72,0,74,0,71,0,72,0,0,0,76,0,74,0,72,0,0,0,0,0,0,0],c:[48,43,45,41,41,48,43,48]};
-function holyArt(){OBJ.hpillar=recolor(OBJ.pillar,'#e6dcc6',1);{const c=mk(14,34),p=pen(c);p.R(6,12,3,20,'#d9cdb0');p.R(3,30,9,3,'#c9b98f');p.R(4,11,7,2,'#ffb545');p.E(7,6,5,5,'#ffe08a');p.E(5.5,4.5,1.8,1.8,'#fffdf0',1);OBJ.hpost=outline(c)}
+// 새벽 신전: 계단, 줄기둥, 해가 새겨진 박공, 가운데 황금 돔과 양옆의 종탑
+function dawnTemple(){const W=272,H=212,c=mk(W,H),{g,R,P,E}=pen(c),A='#f6efdf',B='#e2d6bd',C='#c4b495',D='#9c8a6c',K='#5d4a4a',Y='#ffd166',Y2='#e0a03a',U='#5b7fb5',U2='#43618f',U3='#86a8d6',m=136;
+ const rect=(x,y,w,h,a,b)=>{R(x,y,w,h,a);R(x+w-Math.max(2,w*.22|0),y,Math.max(2,w*.22|0),h,b)};
+ const sun=(x,y,r,n,up)=>{for(let i=0;i<n;i++){const a=up?-Math.PI*(i+.5)/n:i*6.283/n,L=r*(i%2?1.65:2.05);P([[x+Math.cos(a-.16)*r,y+Math.sin(a-.16)*r],[x+Math.cos(a+.16)*r,y+Math.sin(a+.16)*r],[x+Math.cos(a)*L,y+Math.sin(a)*L]],i%2?Y2:Y)}E(x,y,r,r,Y);E(x-r*.25,y-r*.25,r*.45,r*.45,'#fff3c9',1)};
+ const win=(x,y,w,h)=>{E(x+w/2,y,w/2+2,w/2+2,C,1);R(x-2,y,w+4,h+2,C);E(x+w/2,y,w/2,w/2,K,1);R(x,y,w,h,K);const q=['#7fd6e8','#ffb0c8','#ffd98a','#9fe0b5','#b9a0f0'];for(let j=-(w/2|0);j<h;j+=4)for(let i=0;i<w;i+=4){const dx=i+2-w/2;if(j<0&&dx*dx+j*j>(w/2-1)*(w/2-1))continue;R(x+i,y+j,3,3,q[(i/4*2+(j+40>>2)*3+(i*j&4))%5])}R(x+w/2-1,y-(w/2|0)+1,1,h+(w/2|0)-1,D)};
+ // 종탑
+ for(const s of[-1,1]){const x=m+s*113-17;rect(x,64,34,128,A,B);for(let y=72;y<186;y+=9){R(x,y,34,1,C);for(let i=(y%2)*6+5;i<32;i+=12)R(x+i,y+1,1,8,B)}R(x-3,60,40,6,B);R(x-3,60,40,2,Y);R(x-3,64,40,2,D);
+  // 종이 걸린 창
+  E(x+17,78,9,9,K,1);R(x+8,78,18,18,K);E(x+17,82,5,6,Y);R(x+11,86,12,3,Y2);R(x+16,89,3,3,'#8a5a2a');R(x+6,96,22,3,C);
+  P([[x-5,61],[x+39,61],[x+17,14]],U);P([[x+17,14],[x+39,61],[x+20,61]],U2);P([[x+3,57],[x+8,57],[x+16,20]],U3);for(let y=26;y<60;y+=8)R(x+17-(y-14)*.46,y,(y-14)*.92,1,U2);R(x+16,4,2,12,Y);R(x+13,8,8,2,Y);E(x+17,5,2.5,2.5,'#fff3c9',1);win(x+11,122,12,26)}
+ // 가운데 돔
+ rect(m-34,58,68,30,A,B);for(let i=0;i<7;i++){E(m-27+i*9,68,3,3,K,1);R(m-30+i*9,68,6,12,K);R(m-29+i*9,70,4,9,'#ffd98a')}R(m-37,82,74,5,B);R(m-37,82,74,2,Y);R(m-37,55,74,4,B);R(m-37,55,74,1,A);
+ for(let y=0;y<34;y++){const w=33*Math.sqrt(1-((33-y)/34)**2);R(m-w,22+y,w*2,1,y<14?'#f7c56a':'#e8ab4c');R(m-w,22+y,w*.45,1,'#ffe2a0');R(m+w*.45,22+y,w*.55,1,'#c98434')}for(const k of[-.62,-.3,0,.3,.62])for(let y=2;y<34;y++){const w=33*Math.sqrt(1-((33-y)/34)**2);R(m+w*k,22+y,1,1,'#a8682a')}
+ rect(m-6,13,12,10,A,B);R(m-8,11,16,3,Y);E(m,9,5,4,Y);R(m-1,0,2,8,Y);R(m-4,2,8,2,Y);
+ // 벽과 옆 창
+ rect(m-98,100,196,92,A,B);for(let y=108;y<190;y+=9)for(const x0 of[m-94,m+66])R(x0,y,30,1,B);win(m-89,126,14,36);win(m+75,126,14,36);
+ R(m-100,94,200,7,B);R(m-100,94,200,2,Y);R(m-100,99,200,2,D);
+ // 앞으로 나온 현관: 어두운 안쪽
+ R(m-58,112,116,82,'#7a6660');R(m-58,112,116,6,'#5d4a4a');
+ // 큰 문
+ E(m,150,17,17,C,1);R(m-17,150,34,44,C);E(m,150,14,14,Y2,1);R(m-14,150,28,44,Y2);E(m,151,12,12,'#fff3c9',1);R(m-12,151,24,43,'#ffe9a8');P([[m-12,194],[m+12,194],[m+4,144],[m-4,144]],'#fffdf0');R(m-14,150,5,44,'#a8682a');R(m+9,150,5,44,'#a8682a');R(m-13,152,3,40,'#d08a44');R(m+10,152,3,40,'#d08a44');
+ // 박공
+ P([[m-68,100],[m+68,100],[m,62]],C);P([[m-60,97],[m+60,97],[m,65]],A);P([[m,65],[m+60,97],[m+18,97]],B);sun(m,97,9,9,1);R(m-70,98,140,4,Y);R(m-68,102,136,10,A);R(m-68,109,136,3,C);for(let i=0;i<15;i++){R(m-65+i*9,103,4,5,i%2?Y2:C)}P([[m-4,64],[m+4,64],[m,54]],Y);for(const s of[-1,1])E(m+s*68,96,3.5,3.5,Y);
+ // 줄기둥
+ for(const x of[-62,-44,-26,17,35,53]){const X=m+x;R(X-2,112,13,4,Y);R(X-1,116,11,3,A);R(X,119,9,66,A);R(X+6,119,3,66,C);for(const i of[2,4])R(X+i,120,1,64,B);R(X-1,185,11,3,B);R(X-2,188,13,5,C)}
+ // 깃발
+ for(const s of[-1,1]){const x=m+s*82-5;R(x-1,166,12,2,Y2);R(x,168,10,20,'#c8503f');P([[x,188],[x+10,188],[x+5,194]],'#c8503f');E(x+5,176,2.5,2.5,Y,1)}
+ // 계단
+ for(let i=0;i<4;i++){const w=140+i*10;R(m-w/2,192+i*5,w,5,i%2?B:A);R(m-w/2,192+i*5,w,1,'#fffaf0');R(m-w/2,196+i*5,w,1,C)}R(m-12,192,24,20,'#c8503f');R(m-12,192,2,20,Y);R(m+10,192,2,20,Y);for(let i=1;i<4;i++)R(m-10,191+i*5,20,1,'#9c3340');
+ return outline(c,'#33263a')}
+function holyArt(){OBJ.dawn=dawnTemple();OBJ.hpillar=recolor(OBJ.pillar,'#e6dcc6',1);{const c=mk(14,34),p=pen(c);p.R(6,12,3,20,'#d9cdb0');p.R(3,30,9,3,'#c9b98f');p.R(4,11,7,2,'#ffb545');p.E(7,6,5,5,'#ffe08a');p.E(5.5,4.5,1.8,1.8,'#fffdf0',1);OBJ.hpost=outline(c)}
  {const c=mk(30,46),p=pen(c),A='#e6e0d4',B='#c9c0ae',D='#a89e8a';p.R(5,38,20,7,B);p.R(5,38,20,2,A);p.R(3,43,24,3,D);p.P([[13,14],[1,8],[3,22],[11,28]],B);p.P([[17,14],[29,8],[27,22],[19,28]],B);p.P([[11,16],[19,16],[22,38],[8,38]],A);p.P([[16,16],[19,16],[22,38],[17,38]],B);p.E(15,10,4,4.5,A);p.R(12,20,6,3,A);p.R(11,1,8,2,'#ffd166');p.R(14,22,2,8,D);OBJ.angel=outline(c)}}
 const HLO=(h,t,o={})=>({hair:h,top:t,robe:1,...o});
 Object.assign(NPCS,{

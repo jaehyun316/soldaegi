@@ -38,28 +38,28 @@ NPCS.chief.talk.push('내 동생 봉달이가 땅 밑에 산다네. 그 동네 �
 
 // ================= 가치 저울 =================
 // 무엇이든 내놓고 무엇이든 가져간다. 내놓은 것의 가치가 물건의 가치를 넘기만 하면 된다. 남는 가치는 금화로 돌려받는다
-const seenEss=i=>ESS[i].dun!=='garden'||S.seen.garden,cnt=n=>Math.round(n).toLocaleString();
+const seenEss=i=>(ESS[i].dun!=='garden'||S.seen.garden)&&(!MON[i].hz||S.seen[MON[i].hz]),cnt=n=>Math.round(n).toLocaleString();
 const gearVal=i=>{const e=EQ[i],L=gearLv(i);return Math.round(Math.max((e.price||0)*1.6,(400+L*95)*(e.leg?6:e.f?4:e.set?3:1.2))/10)*10};
 const soulVal=i=>Math.round((MON[i].lv*40+100)*(MON[i].boss?14:MON[i].elite?3:1));
 // 살 수 있는 것: k 종류, id, n 이름, d 설명, v 가치, max 한 번에 살 수 있는 수
 const LIM={pt:5,sk:2,egg:3};
 const limLeft=i=>{const s=bmSlot();if(!S.bmq||S.bmq.s!==s)S.bmq={s};return LIM[i]-(S.bmq[i]||0)};
 function wares(k){const lv=S.lv,l=[];
- if(k==='i')for(const i in MATS)l.push({k:'i',id:i,n:ITEMS[i].n,d:ITEMS[i].d,v:Math.round((ITEMS[i].sell||28)*2),max:99});
+ if(k==='i')for(const i in MATS)if(!HMAT.has(i)||S.mats?.[i])l.push({k:'i',id:i,n:ITEMS[i].n,d:ITEMS[i].d,v:Math.round((ITEMS[i].sell||28)*2),max:99});
  if(k==='o')l.push({k:'i',id:'ore',n:ITEMS.ore.n,d:'강화에 쓴다. 모루골이라 싸다',v:30,max:99});
  if(k==='p'){for(const i of['potion','hpotion','xpotion','ether','xether','stone'])if(ITEMS[i]?.price)l.push({k:'i',id:i,n:ITEMS[i].n,d:ITEMS[i].d,v:Math.round(ITEMS[i].price*.9),max:99});
   l.push({k:'i',id:'feather',n:ITEMS.feather.n,d:ITEMS.feather.d,v:4000+lv*lv*24,max:S.items.feather?0:1},{k:'i',id:'egg',n:ITEMS.egg.n,d:ITEMS.egg.d,v:6000+lv*150,max:limLeft('egg'),lim:1},{k:'p',id:'pt',n:'능력의 열매',d:'능력치 포인트 +5',v:1200+lv*lv*14,max:limLeft('pt'),lim:1},{k:'p',id:'sk',n:'기술의 비급',d:'배운 모든 기술 숙련도 +1',v:1800+lv*lv*18,max:limLeft('sk'),lim:1})}
  if(k==='e')for(const i in ESS)if(seenEss(i))l.push({k:'e',id:i,n:MON[i].n+'의 정수',d:essText(ESS[i].f),v:Math.round(essPrice(i)*(MON[i].boss?5:3)),max:20,c:ESS[i].c});
- if(k==='g')for(const i in EQ){const e=EQ[i];if(e.made||i==='blackheart'||i==='stick'||!canWear(e)||(e.dun==='garden'&&!S.seen.garden))continue;l.push({k:'g',id:i,n:(e.leg?'★ ':'')+e.n,d:eqDesc(e),v:gearVal(i),max:1})}
+ if(k==='g')for(const i in EQ){const e=EQ[i];if(e.made||e.hard&&!S.bosses[e.hard]||i==='blackheart'||i==='stick'||!canWear(e)||(e.dun==='garden'&&!S.seen.garden))continue;l.push({k:'g',id:i,n:(e.leg?'★ ':'')+e.n,d:eqDesc(e),v:gearVal(i),max:1})}
  if(k==='s'&&BONE())for(const i in MON)if(S.kills[i]&&!MON[i].dummy&&(!MON[i].of||ESS[i]))l.push({k:'s',id:i,n:MON[i].n+'의 혼',d:[MON[i].far?'원거리':'근거리',MON[i].heavy?'범위 공격':'',MON[i].poison?'독':'',MON[i].drain?'흡혈':'',MON[i].boss?'힘 2.5배':MON[i].elite?'힘 1.4배':''].filter(Boolean).join(', '),v:soulVal(i),max:20});
  return l.sort((a,b)=>a.v-b.v)}
 // 내놓을 수 있는 것
 function goods(){const l=[];for(const o of potList()){const t=o.k[0],id=o.k.slice(2);l.push({k:o.k,n:t==='g'?eqHtml(id):o.n,c:t==='i'?Math.max(0,o.c):o.c,v:Math.max(1,Math.round(t==='i'?ITEMS[id].sell||12:t==='e'?essPrice(id):(EQ[id].price||20)*.35)),q:t==='i'?reserve(id):0})}
- if(BONE()){const c={};for(const i of S.souls||[])c[i]=(c[i]||0)+1;for(const i in c)l.push({k:'s:'+i,n:MON[i].n+'의 혼',c:c[i],v:Math.round(soulVal(i)*.35)})}return l}
+ if(BONE()){const c={};for(const i of S.souls||[])c[i]=(c[i]||0)+1;for(const i in c)l.push({k:'s:'+i,n:`Lv.${MON[i].lv} ${MON[i].n}의 혼`,c:c[i],v:Math.round(soulVal(i)*.35)})}return l}
 let mkTab='g',mkMode='buy',want=null,wantN=1,scale={},scaleG=0;
 const KN={g:'장비',e:'정수',i:'재료',p:'약과 귀한 것',s:'혼'};
 function takeGood(k,n){const t=k[0],i=k.slice(2);if(t==='i')addItem(i,-n);if(t==='e'){S.ess[i]-=n;if(S.ess[i]<=0)delete S.ess[i]}if(t==='g'){S.bag[i]-=n;if(S.bag[i]<=0){delete S.bag[i];delete S.up[i];if(S.made?.[i])delete S.made[i]}}if(t==='s')for(let q=0;q<n;q++)S.souls.splice(S.souls.indexOf(i),1)}
-function giveWare(x,n){if(x.lim){limLeft(x.id);S.bmq[x.id]=(S.bmq[x.id]||0)+n}if(x.k==='i')addItem(x.id,n);if(x.k==='e')S.ess[x.id]=(S.ess[x.id]||0)+n;if(x.k==='g')addGear(x.id);if(x.k==='s')for(let q=0;q<n;q++)sip(x.id,hpx/T,hpy/T);if(x.id==='pt')S.pt+=5*n;if(x.id==='sk')for(const k of[basic(),...skills()]){const q=S.sk[k.id]||(S.sk[k.id]={l:1,x:0});q.l+=n;q.x=0}}
+function giveWare(x,n){if(x.lim){limLeft(x.id);S.bmq[x.id]=(S.bmq[x.id]||0)+n}if(x.k==='i')addItem(x.id,n);if(x.k==='e')S.ess[x.id]=(S.ess[x.id]||0)+n;if(x.k==='g')addGear(x.id);if(x.k==='s')for(let q=0;q<n;q++)sip(x.id,hpx/T,hpy/T);if(x.id==='pt')S.pt+=5*n;if(x.id==='sk')for(const k of skAll()){const q=skO(k.id);q.l+=n;q.x=0}}
 function market(n,done){const own=NPCS[n.id].shopk,all=own==='*',mode=NPCS[n.id].mode,md=mode||mkMode,sells=NPCS[n.id].sells||'geis';if(mode==='sell')want=null;if(!all)mkTab=own;const G=goods(),val=()=>scaleG+G.reduce((a,o)=>a+Math.min(scale[o.k]||0,o.c)*o.v,0),again=()=>market(n,done),end=()=>{want=null;scale={};scaleG=0;done()};let h='';
  const tabs=want?'<button data-a="back">← 물건 고르기</button>':mode?'':`<button data-a="m:buy" class="${mkMode==='buy'?'on':''}">사기</button><button data-a="m:sell" class="${mkMode==='sell'?'on':''}">팔기</button>`;
  if(want){const V=want.v*wantN,O=val(),ok=O>=V&&want.max>0,mx=Math.min(want.max,want.k==='g'?1:99);

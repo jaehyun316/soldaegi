@@ -102,6 +102,6 @@ function icon(k){const id='ic'+k.id+(k.evo||'')+(k.en||0),a=SA[k.id];if(chars[id
  const n=Math.min(3,(k.evo?1:0)+(k.en||0));for(let i=0;i<n;i++){R(15-i*5,0,5,5,OUT);R(16-i*5,1,3,3,'#ffd166')}return chars[id]=c}
 // 기술을 쓸 때 문양을 크게 띄울지. 지금은 끔 (쓸 때 모습은 예전 그대로)
 const STAMP=false;
-function stamp(k,t){if(!STAMP||!SA[k.id]||!k.mp||k.cl)return;const self=!t||k.self,m=SA[k.id][3],R0=self?null:t;parts.push({stamp:glyph(k.id),m2:m,e:R0,x:self?hpx+8:t.px*T+8,y:self?hpy-6:t.py*T-2,dir:S.dir,big2:k.all||k.mp>=24?3:2,l:.5,m:.5})}
+function stamp(k,t){if(!STAMP||!SA[k.id]||!k.mp||k.cl||(RAINF[k.id]&&t))return;const self=!t||k.self,m=SA[k.id][3],R0=self?null:t;parts.push({stamp:glyph(k.id),m2:m,e:R0,x:self?hpx+8:t.px*T+8,y:self?hpy-6:t.py*T-2,dir:S.dir,big2:k.all||k.mp>=24?3:2,l:.5,m:.5})}
 function drawStamp(p,ox,oy){const u=1-p.l/p.m,e=Math.min(1,u*3),w=20*p.big2;let x=p.x,y=p.y,a=0,s=1;if(p.m2==='fall')y-=(1-e)*(1-e)*60;if(p.m2==='rise')y+=(1-e)*22-u*14;if(p.m2==='thrust'){const[dx,dy]=DIR[p.dir];x-=dx*(1-e)*26;y-=dy*(1-e)*26}if(p.m2==='spin'){a=Math.floor(u*8)*Math.PI/4}if(p.m2==='pop')s=.5+.5*e+u*.15;
  cx.save();cx.globalAlpha=u<.5?.75:Math.max(0,(1-u)/.5)*.75;cx.translate(Math.round(x-ox),Math.round(y-oy));cx.rotate(a);const q=Math.round(w*s);cx.drawImage(p.stamp,-q/2|0,-q/2|0,q,q);cx.restore()}
