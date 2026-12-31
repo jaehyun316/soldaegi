@@ -532,9 +532,9 @@ function buildMap(id){const m=MAPDEF[id];let W=m.w,H=m.h,g=Array.from({length:H}
 const MAPDEF={
  village:{w:34,h:29,fill:'.',seed:11,p:{n:'태초마을',floor:'green',bgm:'village',amb:'petal'},make(M){
   M.border(2,'T');for(let i=2;i<32;i+=1){if(M.r()<.35)M.set(i,2,'T');if(M.r()<.4)M.set(i,26,'T')}
-  M.rect(0,14,34,2,',');M.rect(16,8,2,16,',');M.rect(12,23,14,1,',');M.rect(8,12,1,2,',');M.rect(25,12,1,2,',');M.rect(13,12,8,12,'p');
+  M.rect(0,14,34,2,',');M.rect(16,8,2,16,',');M.rect(12,23,14,1,',');M.rect(8,12,1,2,',');M.rect(25,12,1,2,',');M.rect(13,12,8,6,'p');
   M.house(14,3,6,5,'#5f9e6e','chief','in_chief','촌장 집');M.house(6,8,5,4,'#d5604f','inn','in_inn','여관');M.house(23,8,5,4,'#e0a03a','shop','in_shop','두루 상점');M.rect(6,18,5,1,'F');M.rect(6,22,5,1,'F');M.rect(6,19,5,3,'v');M.house(23,18,5,5,'#7b6a94','smith','in_smith','대장간');M.portal={x:19,y:13};
-  M.obj('fountain',15,17,4,3);M.obj('board',20,10,2,1);M.obj('sign',30,13);M.obj('lamp',12,13);M.obj('lamp',21,17);M.obj('lamp',12,23+1);M.obj('lamp',22,12);
+  M.blob(13,20.5,1.9,1.6,'~');M.obj('fountain',15,13,4,3);M.obj('board',20,10,2,1);M.obj('sign',30,13);M.obj('lamp',12,13);M.obj('lamp',21,17);M.obj('lamp',12,23+1);M.obj('lamp',22,12);
   M.rect(28,20,4,1,'F');M.rect(28,24,4,1,'F');for(let y=21;y<24;y++)for(let x=28;x<32;x++)M.set(x,y,'v');
   M.scatter('f',.1,'.');M.scatter('w',.12,'.');
   M.npcs=[['herb',20,20,'down'],['kid',14,17,'right'],['granny',11,16,'down'],['guard',30,16,'left']];
@@ -858,7 +858,7 @@ const phaseOf=m=>{const n=SEQ[m.id].length;return Math.max(0,Math.min(n-1,Math.f
 function roomy(X,Y,q){const W=M.w,D=new Map([[Y*W+X,0]]),Q=[[X,Y,0]],need=new Map(q.filter(i=>MOVES[i].hit).map(i=>[i,0]));for(let i=0;i<Q.length;i++){const[x,y,n]=Q[i];for(const[k,v]of need)if(!MOVES[k].hit(x-X,y-Y))need.set(k,v+1);if(n>=6)continue;for(const d in DIR){const a=x+DIR[d][0],b=y+DIR[d][1],k=b*W+a;if(a<0||b<0||a>=W||b>=M.h||D.has(k)||wall(a,b))continue;D.set(k,n+1);Q.push([a,b,n+1])}}for(const v of need.values())if(v<6)return false;return true}
 // 보스는 다른 몬스터처럼 쫓아와 때리면서, 사이사이에 정해진 순서대로 큰 기술을 쓴다. 바닥 표시도 알림도 없다: 몸짓을 보고 피한다
 // true를 돌려주는 동안(힘을 모으는 때, 숨 고르는 때)은 쫓아오거나 평타를 치지 않는다
-const BREST=1.8,SEEN1=.3,WRATH=.45;
+const BREST=1.8,SEEN1=.25,WRATH=.36;
 function bossAI(m,dt){const L=SEQ[m.id];if(!L)return false;if(!m.ph)bossStart(m);m.tm-=dt;m.stun=0;if(m.ft>0)m.ft-=dt;m.show=!!PR?.show;
  if(m.ph==='cast'){if(m.tm>0)return true;const q=L[m.sq||0],k=MOVES[q[m.i]],X=hpx/T-m.px,Y=hpy/T-m.py,bad=k.act?k.act():k.hit(X,Y),st=stats(),dd=deadly(m),key=m.sq+':'+m.i,first=!m.demo[key];m.demo[key]=1;shake=.3;sfx('slam');bossScene(m,q[m.i],k);if(allies().length)soulZone(m,k,dd);m.fk=k;m.ft=.55;motStart(m,q[m.i]);
   if(bad&&seeHero(m)&&(!dash||k.act)&&!(inv>1)){m.miss++;m.slip=1;vampSip(m);bossHex(m,1);if(PR){PR.miss++;prBar()}
@@ -2873,7 +2873,7 @@ function takeAll(){for(const o of loot)take(o);loot=[]}
 
 // ---------- 주인공이 맞을 때 ----------
 function hurtHero(e,p,sure){if(inv>0||dash||S.hp<=0||mode!=='map')return;if(parT>0&&parried(e))return;if(cxShield())return;const st=stats(),bf=buff?.b||{};combat=5;if(!sure&&Math.random()*100<st.eva+(bf.eva||0)+st.ex.eva*100){float(hpx+8,hpy-8,'회피');inv=.25;return}
- const d=e.frac?Math.max(1,Math.round(st.mhp*e.frac*(1-st.ex.dr))):Math.max(1,Math.min(Math.round(st.mhp*(e.boss?isNight()?.45:.38:.9)*(1-(BONE()?cmBon('g'):0)/100)),/* 한 방에 최대 HP의 90%까지만: 풀피에서 바로 죽지는 않는다 */Math.round(dmg(e.atk*mobHitK(e),st.def*(bf.def||1),p)*(1-st.ex.dr)*(1-(BONE()?cmBon('g'):0)/100)*(S.job==='guardian'&&S.hp<st.mhp*.3?.5:1))));S.hp=Math.max(0,S.hp-d);torchBite(e);eliteHit(e,d);if(e.boss)bossHex(e,0);inv=.3;heroFl=.15;shake=p>1.3?.3:.1;float(hpx+8,hpy-8,d,'b');sfx('hurt');dirty=1;const m=MON[e.id];if(m.poison&&hpo<=0&&Math.random()<m.poison*(1-st.ex.pres)){hpo=5;toastOnce('중독되었다!')}if(m.drain)e.hp=Math.min(e.mhp,e.hp+Math.round(d*m.drain));
+ const d=e.frac?Math.max(1,Math.round(st.mhp*e.frac*(1-st.ex.dr))):Math.max(1,Math.min(Math.round(st.mhp*(e.boss?isNight()?.33:.27:isNight()?.27:.2)*(HD.doom>0?1.8:1)*(e.el?1.25:1)*(1-(BONE()?cmBon('g'):0)/100)),/* 한 방에 깎이는 양의 한도: 보통 몬스터는 최대 HP의 20%, 보스 평타는 27% (밤에는 27%, 33%) */Math.round(dmg(e.atk*mobHitK(e),st.def*(bf.def||1),p)*(1-st.ex.dr)*(1-(BONE()?cmBon('g'):0)/100)*(S.job==='guardian'&&S.hp<st.mhp*.3?.5:1))));S.hp=Math.max(0,S.hp-d);torchBite(e);eliteHit(e,d);if(e.boss)bossHex(e,0);inv=.3;heroFl=.15;shake=p>1.3?.3:.1;float(hpx+8,hpy-8,d,'b');sfx('hurt');dirty=1;const m=MON[e.id];if(m.poison&&hpo<=0&&Math.random()<m.poison*(1-st.ex.pres)){hpo=5;toastOnce('중독되었다!')}if(m.drain)e.hp=Math.min(e.mhp,e.hp+Math.round(d*m.drain));
  if(st.ex.thorn&&S.hp>0&&e.hp>0){float(e.px*T+8,e.py*T-24,'반사','n');hurtMob(e,Math.max(1,Math.round(d*st.ex.thorn)),'')}
  if(bf.counter&&e.hp>0&&pd(e)<3&&seeHero(e)){swing();hitFx(e.px*T+8,e.py*T+2,'slash');hurtMob(e,dmg(Math.max(st.atk,st.mag),e.def,bf.counter),'')}if(S.hp<=0)lose()}
 // 쓰러지면 계정(저장)이 통째로 초기화된다. 최고 기록만 남는다
@@ -3279,10 +3279,10 @@ const morning=()=>{S.clk=0;wasN=false};
 const dayTxt=()=>{const c=clk(),n=c>=DAYL,l=Math.ceil((n?DLEN:DAYL)-c);return`<span style="color:${n?'#a9b8ff':'#fff1b8'}">${n?'밤':'낮'} ${l/60|0}:${String(l%60).padStart(2,'0')}</span>`};
 function nightDraw(ox,oy){const v=nightV();if(v<=0||M.torch)return;const out=!M.cave&&!M.room;cx.save();cx.fillStyle=`rgba(14,16,58,${(out?.46:.16)*v})`;cx.fillRect(0,0,VW,VH);if(out){cx.globalCompositeOperation='lighter';const L=(x,y,r,c,a)=>{if(x<-r||y<-r||x>VW+r||y>VH+r)return;const g=cx.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,`rgba(${c},${a*v})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)};L(hpx+8-ox,hpy+6-oy,58,'150,140,110',.3);for(const o of M.objs)if(o.k==='lamp'||o.k==='hpost')L(o.x*T+8-ox,o.y*T-10-oy,46,'255,200,110',.55);else if(o.k==='house')for(const s of[-1,1])L((o.x+o.w/2)*T+s*(o.w*T*.32)-ox,(o.y+o.h)*T-14-oy,16,'255,205,120',.45)}cx.restore()}
 // ================= 몬스터의 힘과 레벨 구간 =================
-// 능력치 2배. 사냥터의 몬스터는 정해진 구간 [lv, lv+LVW] 안에서 고르게 나온다
-const MPOW=2,LVW=b=>b<5?2:b<8?3:3+Math.round(b*.1),lvUp=b=>b<5?b:Math.round(b*1.07)+1;
+// 능력치 배율. 사냥터의 몬스터는 정해진 구간 [lv, lv+LVW] 안에서 고르게 나온다
+const MPOW={hp:1.4,atk:1,def:1.2},LVW=b=>b<5?2:b<8?3:3+Math.round(b*.1),lvUp=b=>b<5?b:Math.round(b*1.07)+1;
 const rollLv=m=>m.dummy||m.fair||m.fixed||m.scale!=null?0:Math.random()*(LVW(m.lv)+1)|0;
-const mobPow=(m,s)=>{if(!m.dummy&&!m.fair)for(const k of['hp','atk','def'])s[k]*=MPOW;return s};
+const mobPow=(m,s)=>{if(!m.dummy&&!m.fair)for(const k of['hp','atk','def'])s[k]*=MPOW[k];return s};
 for(const[id,b]of[['fairy',45],['mandra',45],['thorn',46],['deer',47],['queen',52]])if(MON[id])MON[id].lv=b;
 for(const id of Object.keys(MON)){const m=MON[id];if(/^(x\d|um[a-z]$|hex)/.test(id)||['fairy','mandra','thorn','deer','queen','ashguard','ashbow','dragon'].includes(id))m.scale=undefined;if(!m.dummy&&!m.fair&&!m.fixed&&m.scale==null)m.lv=lvUp(m.lv)}
 // ================= 어둠에 물드는 신성력 =================
@@ -3373,8 +3373,8 @@ for(const mp of new Set(NEWB.map(b=>b[0])))TOWN[mp]=M=>{for(const q of DIG[mp]||
  for(const[,,,,x,y,w,h,rs]of L){wipe(x-1,y-1,w+2,h+2);for(const[a,b,c,d]of rs){wipe(a-1,b-1,c+2,d+2)}}
  for(const[,,,,,,,,rs]of L)for(const[a,b,c,d]of rs)for(let j=b;j<b+d;j++)for(let i=a;i<a+c;i++)if(!'HDpb'.includes(M.at(i,j)))M.set(i,j,M.at(i,j)==='~'||M.at(i,j)==='l'?'b':mp==='village'?',':'p');
  for(const[,id,n,roof,x,y,w,h]of L)M.house(x,y,w,h,roof,'',id,n)};
-// 태초마을: 연못은 오른쪽 아래로 옮기고, 경비병은 들판으로 나가는 길 끝에 선다
-{const f=TOWN.village;TOWN.village=M=>{M.blob(42,28,2.4,1.7,'~');for(let y=25;y<32;y++)for(let x=38;x<47;x++)if(M.at(x,y)==='T'&&Math.hypot(x-42,y-28)<4)M.set(x,y,'.');f(M);const g=M.npcs.find(n=>n[0]==='guard');if(g){g[1]=46;g[2]=16;g[3]='left'}for(const[x,y]of[[46,16],[45,16],[47,16]])if(M.at(x,y)==='T')M.set(x,y,'.')}}
+// 태초마을: 경비병은 들판으로 나가는 길 끝에 선다
+{const f=TOWN.village;TOWN.village=M=>{f(M);const g=M.npcs.find(n=>n[0]==='guard');if(g){g[1]=46;g[2]=16;g[3]='left'}for(const[x,y]of[[46,16],[45,16],[47,16]])if(M.at(x,y)==='T')M.set(x,y,'.')}}
 // 뱀파이어의 성에서 설원으로 나가는 문은 군주를 쓰러뜨려야 열린다 (umaze.js)
 {const D=MAPDEF.v1,f=D.make;D.make=function(M){f.call(this,M);for(const e of M.exits)if(e.to==='snow')e.trap=1}}
 
@@ -3411,7 +3411,7 @@ function setMute(v){muted=v;if(vol)vol.gain.value=v?0:.5;try{localStorage.setIte
 // 레벨 12부터는 필요한 경험치가 훨씬 가파르게 늘어난다. 한 마리가 주는 경험치에도 한도가 있어서 센 몬스터 하나로 단숨에 오르지 않는다
 const need0=l=>Math.round(46*l**1.7*(l>12?(l/12)**1.1:1)),need=l=>Math.round(need0(l)*(l<5?1.7:2.4)),/* 몬스터가 주는 경험치 배율 */MXP=.3,expCap=(x,boss)=>Math.max(1,Math.min(x,Math.ceil(need(S.lv)/(S.lv<12?1.5+S.lv*.5:6+S.lv*.6)*(boss?10:1))));
 const HAIR=['#3a3450','#8a4b32','#e0a93a','#c8605f'];
-function newGame(name,look){return{v:11,food:100,clk:0,souls:[],evoX:{},pets:{},pet:null,tw:0,mats:{},name,look,job:'novice',lv:1,exp:0,pt:0,st:{str:5,int:5,vit:5,agi:5},sp:{str:0,int:0,vit:0,agi:0},hp:1,mp:1,gold:60,items:{potion:3},path:['novice'],sk:{},evo:{},evoB:{},evoC:{},bar:['atk'],known:{},seen:{},ess:{},essOn:{},bossT:{},clear:{},eq:{w:'stick',a:null,c:null},bag:{stick:1},up:{},q:{},flags:{},chests:{},kills:{},bosses:{},shop:0,map:'village',x:gx('village',17),y:gy('village',21),dir:'up',t:0,bt:null}}
+function newGame(name,look){return{v:11,food:100,clk:0,souls:[],evoX:{},pets:{},pet:null,tw:0,mats:{},name,look,job:'novice',lv:1,exp:0,pt:0,st:{str:5,int:5,vit:5,agi:5},sp:{str:0,int:0,vit:0,agi:0},hp:1,mp:1,gold:60,items:{potion:3},path:['novice'],sk:{},evo:{},evoB:{},evoC:{},bar:['atk'],known:{},seen:{},ess:{},essOn:{},bossT:{},clear:{},eq:{w:'stick',a:null,c:null},bag:{stick:1},up:{},q:{},flags:{},chests:{},kills:{},bosses:{},shop:0,map:'village',x:gx('village',17),y:gy('village',18),dir:'up',t:0,bt:null}}
 const look=()=>{const o={hair:HAIR[S.look],...JOBS[S.job].look};if(S.look===2||S.look===3)o.long=1;return o};
 const eqv=(id,k)=>{const e=EQ[id];if(!e)return 0;let v=e[k]||0;if(v&&S.up[id]&&(k==='atk'||k==='mag'||k==='def'))v=Math.round(v*(1+.12*Math.min(7,S.up[id])+.05*Math.max(0,S.up[id]-7))+S.up[id]);return v};
 const essMax=()=>Math.floor(S.lv/5),essUsed=()=>Object.values(S.essOn).reduce((a,x)=>a+x,0);
@@ -3802,7 +3802,7 @@ function showTitle(v){mode='title';M=null;ui.length=0;for(const s of['#bodyB','#
   if(t==='go')return enterId($('#idI').value);if(t.startsWith('pick:'))return enterId(L[+t.slice(5)].n);
   if(t==='start'){const n=$('#nmI').value.trim().slice(0,8);$('#idM').className='dn';if(!n)return say1('아이디를 입력해 주세요');if(aliveOf(n))return say1('이미 있는 아이디예요. 다른 아이디를 쓰거나 이어하기로 들어가세요');S=newGame(n,pick0);const s=stats();S.hp=s.mhp;S.mp=s.mmp;S.flags.pd=1;begin(S,1);return}
   if(t==='load'){let s=null;try{s=fix(JSON.parse(decodeURIComponent(escape(atob($('#cdI').value.trim())))))}catch(x){}if(!s)return toast('코드를 읽을 수 없어요');const q=freeName(s.name||'하루');if(q!==s.name){toast(`${s.name}은(는) 이미 있는 아이디라서 ${q}(으)로 불러왔어요`);s.name=q}begin(s)}}}
-function begin(s,fresh){PR=null;prBar();regMade(s);S=s;delete S.dead;buff=null;cds={};hpo=0;$('#act').dataset.sig='';fillBar();if(!s.v)s.v=3;if(s.map==='dtrial'){s.map='dcave';s.x=gx('dcave',15);s.y=gy('dcave',8)}if(s.map==='tower'){s.map='city';s.x=gx('city',14);s.y=gy('city',15)}if(s.map==='t3arena'){const r=s.ret3||['village',gx('village',19),gy('village',14)];s.map=r[0];s.x=r[1];s.y=r[2];delete s.ret3}const sm=getMap(s.map);if(s.x<0||s.y<0||SOLID.has(sm.at(s.x,s.y))||s.y>=sm.h){s.map='village';s.x=gx('village',17);s.y=gy('village',21)}ui.length=0;$('#title').hidden=true;mode='map';regAll(s);bkBegin(s);{const n=essTrim(s);if(n)setTimeout(()=>toast(`정수 칸이 5레벨에 하나로 바뀌었어요. 넘치는 ${n}개는 빼 두었고, 정수의 힘은 훨씬 세졌어요`),1200)}hqX=null;hqR=-9;cxSh=cxRush=0;BST=null;giN=0;spCd=0;parT=0;unpackSouls(s);soulFix();enter(S.map,S.x,S.y,S.dir);showHud();cv.focus();if(S.q.m5?.s==='done'&&!S.flags.feather5){S.flags.feather5=1;addItem('feather');setTimeout(()=>toast('성소를 구한 보상: 불사조의 깃털!'),900)}if(!S.flags.pd){S.flags.pd=1;0}save();if(fresh)lock(async()=>{await say('kid','어, 새로 온 모험가다! 태초마을에 온 걸 환영해!');await say('kid',touch?'바닥을 누르거나 조이스틱으로 걸을 수 있어. 큰 단추는 공격이랑 말하기야. 몬스터를 누르면 알아서 쫓아가 때려!':'W A S D나 바닥 클릭으로 걸어 다닐 수 있어. 1 2 3 4와 Z X C V로 공격하고 스페이스로 말을 걸어. Shift는 구르기, Esc는 메뉴! 어떤 키에 뭘 넣을지는 메뉴에서 바꿀 수 있어. 몬스터를 클릭하면 알아서 쫓아가 때려.');await say('kid','머리 위에 느낌표가 뜬 사람은 부탁할 일이 있는 거야. 북쪽 촌장 집에 들어가 봐! 막대기는 꼭 챙기고!')})()}
+function begin(s,fresh){PR=null;prBar();regMade(s);S=s;delete S.dead;buff=null;cds={};hpo=0;$('#act').dataset.sig='';fillBar();if(!s.v)s.v=3;if(s.map==='dtrial'){s.map='dcave';s.x=gx('dcave',15);s.y=gy('dcave',8)}if(s.map==='tower'){s.map='city';s.x=gx('city',14);s.y=gy('city',15)}if(s.map==='t3arena'){const r=s.ret3||['village',gx('village',19),gy('village',14)];s.map=r[0];s.x=r[1];s.y=r[2];delete s.ret3}const sm=getMap(s.map);if(s.x<0||s.y<0||SOLID.has(sm.at(s.x,s.y))||s.y>=sm.h){s.map='village';s.x=gx('village',17);s.y=gy('village',18)}ui.length=0;$('#title').hidden=true;mode='map';regAll(s);bkBegin(s);{const n=essTrim(s);if(n)setTimeout(()=>toast(`정수 칸이 5레벨에 하나로 바뀌었어요. 넘치는 ${n}개는 빼 두었고, 정수의 힘은 훨씬 세졌어요`),1200)}hqX=null;hqR=-9;cxSh=cxRush=0;BST=null;giN=0;spCd=0;parT=0;unpackSouls(s);soulFix();enter(S.map,S.x,S.y,S.dir);showHud();cv.focus();if(S.q.m5?.s==='done'&&!S.flags.feather5){S.flags.feather5=1;addItem('feather');setTimeout(()=>toast('성소를 구한 보상: 불사조의 깃털!'),900)}if(!S.flags.pd){S.flags.pd=1;0}save();if(fresh)lock(async()=>{await say('kid','어, 새로 온 모험가다! 태초마을에 온 걸 환영해!');await say('kid',touch?'바닥을 누르거나 조이스틱으로 걸을 수 있어. 큰 단추는 공격이랑 말하기야. 몬스터를 누르면 알아서 쫓아가 때려!':'W A S D나 바닥 클릭으로 걸어 다닐 수 있어. 1 2 3 4와 Z X C V로 공격하고 스페이스로 말을 걸어. Shift는 구르기, Esc는 메뉴! 어떤 키에 뭘 넣을지는 메뉴에서 바꿀 수 있어. 몬스터를 클릭하면 알아서 쫓아가 때려.');await say('kid','머리 위에 느낌표가 뜬 사람은 부탁할 일이 있는 거야. 북쪽 촌장 집에 들어가 봐! 막대기는 꼭 챙기고!')})()}
 tiles();objects();indoor();moreArt();holyArt();hardArt();castleArt();Object.assign(SONGS,SONGS_ADD);addEventListener('resize',resize);resize();
 // ---------- 관리자 암호로 되살리기 ----------
 // 쓰러진 캐릭터는 FALLEN에 통째로 남는다. 암호는 원래 글자가 아니라 해시만 적어 둔다
@@ -3845,7 +3845,7 @@ function rebuild(o){o={...o,job:{'심연의 군주':'네크로맨서','종말의
  s.items={potion:5,hpotion:L>=8?8:2,ether:L>=8?6:2,...(L>=19?{xpotion:5,xether:3}:{})};
  const did=(l,q,b,m)=>{if(L<l)return;for(const k of q)s.q[k]={s:'done'};if(b)s.bosses[b]=1;for(const k of m)s.seen[k]=1};did(3,['m1'],0,['village','field']);if(job!=='novice')did(3,['m2'],0,[]);did(6,[],0,['forest']);did(10,['m3'],'chief',['city','mine']);did(14,['m4'],'crystal',['sanctum']);did(18,['m5'],'ember',[]);if(s.q.m5)s.flags.feather5=1;s.flags.pd=1;s.flags.tip2=1;return fix(s)}
 const fallen=()=>{try{const x=titleId?fallOf(titleId):idList().filter(o=>o.f).map(o=>fix(o.f)).filter(Boolean).sort((a,b)=>b.lv-a.lv)[0];if(x)return{s:x,full:1};if(titleId)return null;const b=rebuild(record());return b&&{s:b,full:0}}catch(e){return null}};
-function revive(){const f=fallen();if(!f)return;const s=f.s;delete s.dead;delete s.ret3;s.map='village';s.x=gx('village',17);s.y=gy('village',21);s.dir='down';begin(s);const t=stats();S.hp=t.mhp;S.mp=t.mmp;grace=3;try{localStorage.removeItem(fallKey(s.name))}catch(e){}save();hud();sfx('lv');burst(hpx+8,hpy,70,'#ff9a3d');toast(f.full?'쓰러졌던 그대로 되살아났다!':'기록을 바탕으로 되살아났다!')}
+function revive(){const f=fallen();if(!f)return;const s=f.s;delete s.dead;delete s.ret3;s.map='village';s.x=gx('village',17);s.y=gy('village',18);s.dir='down';begin(s);const t=stats();S.hp=t.mhp;S.mp=t.mmp;grace=3;try{localStorage.removeItem(fallKey(s.name))}catch(e){}save();hud();sfx('lv');burst(hpx+8,hpy,70,'#ff9a3d');toast(f.full?'쓰러졌던 그대로 되살아났다!':'기록을 바탕으로 되살아났다!')}
 function boot(d){if(d?.S?.dead&&d.S.lv>1)try{keepFallen(d.S)}catch(e){}
  if(d?.S&&d.on){const s=fix(d.S);if(s){begin(s);return}}showTitle()}
 try{window.claude?.hot?.snapshot(()=>{/* 나와 있는 그림자까지 지금 모습 그대로 넘긴다. 저장도 한 번 해 둔다 */if(PR)prEnd();if(S&&mode!=='title'&&!S.dead)save();return{S,on:mode!=='title'&&!S?.dead}})}catch(e){}
